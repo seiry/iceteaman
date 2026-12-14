@@ -119,7 +119,7 @@ swift test            # policy, settings and localization tests
 make app              # assemble and sign build/Doppio.app
 ```
 
-The icon sources (SVG) live in `design/icon`; `Resources/` holds the exported app icons and menu bar templates.
+The icon sources (SVG) live in `design/icon`; `Resources/` holds the exported app icons and menu bar icons.
 
 Strings live in `Resources/<language>.lproj/Localizable.strings`. The tests fail when a language is missing a key, a
 placeholder differs from English, or the app uses a key that no table defines.

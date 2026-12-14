@@ -60,7 +60,7 @@ final class ThresholdSliderView: NSView {
 
     private func updateLabel() {
         label.stringValue = threshold == 0
-            ? "On battery: stay awake until empty"
-            : "On battery: stay awake down to \(threshold)%"
+            ? localized("slider.untilEmpty")
+            : localized("slider.downTo", threshold)
     }
 }

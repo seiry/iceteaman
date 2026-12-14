@@ -1,5 +1,7 @@
 # Doppio
 
+**English** · [简体中文](README.zh-CN.md)
+
 A small macOS menu bar app that keeps your Mac awake while it is on power, lid open or closed, with or without an
 external display, and lets it sleep again once the battery drops below a floor you choose.
 
@@ -15,8 +17,15 @@ on it) or lose their closed-display mode mid-session on Apple silicon and let th
 | Battery | below the floor | open | Normal sleep rules apply again |
 | Battery | below the floor | closed | Normal sleep, and Doppio asks the Mac to sleep right away |
 
-The floor defaults to 60 % and is set with the slider in the menu (0 to 100 %, in steps of 5). Turning **Keep Mac
-Awake** off hands sleep back to macOS completely.
+The floor defaults to 60 % and is set with the slider in the menu or in Settings (0 to 100 %, in steps of 5). Turning
+**Keep Mac Awake** off hands sleep back to macOS completely.
+
+<img src="docs/settings-en.png" alt="Doppio Settings window" width="480">
+
+The menu bar cup is filled while Doppio keeps the Mac awake and hollow while sleep is allowed. Its menu has the
+current state, the on/off switch and the floor slider; **Settings…** (⌘,) opens the window above with the helper
+controls, Launch at Login, the log and a live view of power, battery, lid and the system sleep flag. The interface
+follows the system language: English and Simplified Chinese.
 
 The last row matters: re-enabling sleep while the lid is already shut does not make a Mac sleep on its own, so a naive
 tool keeps it running in your bag until the battery is flat.
@@ -57,7 +66,8 @@ Requires macOS 13 or later and Xcode (or the Swift toolchain). Builds a universa
 make install          # build, copy to /Applications, launch
 ```
 
-Then open the cup in the menu bar, choose **Install Helper…**, and approve Doppio in System Settings.
+On first launch the Settings window opens: choose **Install Helper…** and approve Doppio in System Settings. If a
+menu bar manager (Bartender, Ice, Dimble) hides new items, move the cup into the visible area.
 
 `make app` only builds `build/Doppio.app`. Pass `SIGN_IDENTITY="Developer ID Application: …"` to sign with a real
 identity instead of ad-hoc.
@@ -76,16 +86,19 @@ The app binary doubles as a CLI, handy over SSH or a remote session where the me
 
 ## Uninstall
 
-Choose **Uninstall Helper** in the menu (or run `Doppio uninstall-helper`), quit Doppio, and delete it from
+Choose **Uninstall Helper** in Settings (or run `Doppio uninstall-helper`), quit Doppio, and delete it from
 `/Applications`. If anything is left in an odd state, `sudo pmset -a disablesleep 0` restores normal sleep.
 
 ## Development
 
 ```sh
-swift test            # policy and settings tests
+swift test            # policy, settings and localization tests
 make app              # assemble and sign build/Doppio.app
 make icon             # regenerate Resources/AppIcon.icns from the SF Symbol
 ```
+
+Strings live in `Resources/<language>.lproj/Localizable.strings`. The tests fail when a language is missing a key, a
+placeholder differs from English, or the app uses a key that no table defines.
 
 ## License
 

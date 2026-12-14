@@ -1,36 +1,45 @@
+import AppKit
 import DoppioShared
 
 enum StatusText {
     static func headline(for state: HelperState) -> String {
         switch state {
         case .notInstalled:
-            return "Helper not installed"
+            return localized("status.notInstalled")
         case .needsApproval:
-            return "Helper waiting for approval"
+            return localized("status.needsApproval")
         case let .unreachable(message):
-            return "Helper unreachable: \(message)"
+            return localized("status.unreachable", message)
         case let .running(status):
             return headline(for: status)
         }
     }
 
+    static func color(for state: HelperState) -> NSColor {
+        guard case let .running(status) = state else { return .systemOrange }
+        return status.sleepDisabled ? .systemGreen : .secondaryLabelColor
+    }
+
+    static func percent(_ status: HelperStatus) -> String {
+        status.power.batteryPercent.map { "\($0)%" } ?? localized("status.unknownPercent")
+    }
+
     private static func headline(for status: HelperStatus) -> String {
         let threshold = status.settings.batteryThreshold
-        let percent = status.power.batteryPercent.map { "\($0)%" } ?? "unknown"
         let text: String
         switch status.reason {
         case .disabled:
-            text = "Off: Mac sleeps normally"
+            text = localized("status.disabled")
         case .onAC:
-            text = "Awake: on power adapter"
+            text = localized("status.onAC")
         case .batteryAboveThreshold:
-            text = "Awake: battery \(percent), floor \(threshold)%"
+            text = localized("status.aboveThreshold", percent(status), threshold)
         case .batteryBelowThreshold:
-            text = "Sleep allowed: battery \(percent) below \(threshold)%"
+            text = localized("status.belowThreshold", percent(status), threshold)
         case .batteryUnknown:
-            text = "Sleep allowed: battery level unknown"
+            text = localized("status.batteryUnknown")
         }
         let expected = Policy.decide(status.power, status.settings).sleepDisabled
-        return status.sleepDisabled == expected ? text : "\(text) (not applied yet)"
+        return status.sleepDisabled == expected ? text : localized("status.notApplied", text)
     }
 }

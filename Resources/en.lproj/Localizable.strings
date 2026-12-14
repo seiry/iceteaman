@@ -1,0 +1,57 @@
+"menu.keepAwake" = "Keep Mac Awake";
+"menu.installHelper" = "Install Helper…";
+"menu.approveHelper" = "Approve Helper in System Settings…";
+"menu.reinstallHelper" = "Reinstall Helper…";
+"menu.uninstallHelper" = "Uninstall Helper";
+"menu.launchAtLogin" = "Launch at Login";
+"menu.about" = "About Doppio";
+"menu.quit" = "Quit Doppio";
+
+"slider.untilEmpty" = "On battery: stay awake until empty";
+"slider.downTo" = "On battery: stay awake down to %d%%";
+
+"status.notInstalled" = "Helper not installed";
+"status.needsApproval" = "Helper waiting for approval";
+"status.unreachable" = "Helper unreachable: %@";
+"status.disabled" = "Off: Mac sleeps normally";
+"status.onAC" = "Awake: on power adapter";
+"status.aboveThreshold" = "Awake: battery %@, floor %d%%";
+"status.belowThreshold" = "Sleep allowed: battery %@ below %d%%";
+"status.batteryUnknown" = "Sleep allowed: battery level unknown";
+"status.notApplied" = "%@ (not applied yet)";
+"status.unknownPercent" = "unknown";
+
+"accessibility.awake" = "Doppio: keeping Mac awake";
+"accessibility.sleepAllowed" = "Doppio: sleep allowed";
+
+"about.credits" = "Keeps your Mac awake on power, lid open or closed.";
+
+"error.install" = "Could not install the helper";
+"error.uninstall" = "Could not uninstall the helper";
+"error.launchAtLogin" = "Could not change Launch at Login";
+"error.badReply" = "The helper sent an unreadable reply.";
+
+"menu.settings" = "Settings…";
+
+"settings.title" = "Doppio Settings";
+"settings.general" = "General";
+"settings.keepAwake.detail" = "On power the Mac never sleeps: lid open or closed, with or without an external display.";
+"settings.floor" = "Battery floor";
+"settings.floor.detail" = "On battery, stay awake while the charge is at or above this level. Below it the Mac sleeps normally, and right away if the lid is closed.";
+"settings.helper" = "Background helper";
+"settings.helper.detail" = "The helper runs as root so it can change the system sleep setting. Approve it once in System Settings → General → Login Items.";
+"settings.helper.running" = "Running, version %@";
+"settings.helper.approve" = "Open Login Items…";
+"settings.openLog" = "Open Log";
+"settings.now" = "Right now";
+"settings.now.power" = "Power";
+"settings.now.battery" = "Battery";
+"settings.now.lid" = "Lid";
+"settings.now.sleep" = "System sleep";
+
+"value.adapter" = "Power adapter";
+"value.battery" = "Battery";
+"value.lidOpen" = "Open";
+"value.lidClosed" = "Closed";
+"value.sleepBlocked" = "Blocked (SleepDisabled = 1)";
+"value.sleepAllowed" = "Allowed";

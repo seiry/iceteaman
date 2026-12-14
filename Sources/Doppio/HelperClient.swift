@@ -14,7 +14,7 @@ enum HelperState {
 enum HelperClientError: LocalizedError {
     case badReply
 
-    var errorDescription: String? { "The helper sent an unreadable reply." }
+    var errorDescription: String? { localized("error.badReply") }
 }
 
 final class HelperClient {

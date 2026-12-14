@@ -7,6 +7,7 @@ final class SettingsWindowController: NSWindowController {
 
     private let model: AppModel
 
+    private let appIcon = NSImageView(image: NSApp.applicationIconImage)
     private let statusDot = NSImageView()
     private let headline = NSTextField(labelWithString: "")
     private let keepAwakeCheckbox = NSButton(checkboxWithTitle: localized("menu.keepAwake"), target: nil, action: nil)
@@ -123,9 +124,8 @@ final class SettingsWindowController: NSWindowController {
     }
 
     private func header() -> NSView {
-        let icon = NSImageView(image: NSApp.applicationIconImage)
-        icon.widthAnchor.constraint(equalToConstant: 56).isActive = true
-        icon.heightAnchor.constraint(equalToConstant: 56).isActive = true
+        appIcon.widthAnchor.constraint(equalToConstant: 56).isActive = true
+        appIcon.heightAnchor.constraint(equalToConstant: 56).isActive = true
         let name = NSTextField(labelWithString: "Doppio")
         name.font = .systemFont(ofSize: 20, weight: .bold)
         let version = NSTextField(labelWithString: DoppioIdentity.version)
@@ -138,7 +138,7 @@ final class SettingsWindowController: NSWindowController {
         text.orientation = .vertical
         text.alignment = .leading
         text.spacing = 4
-        let header = row([icon, text])
+        let header = row([appIcon, text])
         header.spacing = 14
         return header
     }
@@ -222,6 +222,7 @@ final class SettingsWindowController: NSWindowController {
         let status = model.status
         headline.stringValue = StatusText.headline(for: state)
         statusDot.contentTintColor = StatusText.color(for: state)
+        appIcon.image = status?.sleepDisabled == true ? NSApp.applicationIconImage : NSImage(named: "AppIconEmpty")
 
         keepAwakeCheckbox.isEnabled = status != nil
         keepAwakeCheckbox.state = status?.settings.enabled == true ? .on : .off

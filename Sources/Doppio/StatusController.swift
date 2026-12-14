@@ -62,8 +62,9 @@ final class StatusController: NSObject, NSMenuDelegate {
         helperItem.isHidden = status != nil
 
         let awake = status?.sleepDisabled == true
-        statusItem.button?.image = TeaBottle.menuBarImage(
-            full: awake, accessibilityDescription: localized(awake ? "accessibility.awake" : "accessibility.sleepAllowed"))
+        let image = NSImage(named: awake ? "TeaFullTemplate" : "TeaEmptyTemplate")
+        image?.accessibilityDescription = localized(awake ? "accessibility.awake" : "accessibility.sleepAllowed")
+        statusItem.button?.image = image
         statusItem.button?.appearsDisabled = status == nil
         statusItem.button?.toolTip = StatusText.headline(for: state)
     }

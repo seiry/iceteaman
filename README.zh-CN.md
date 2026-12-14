@@ -89,8 +89,9 @@ App 的可执行文件同时也是命令行工具，通过 SSH 或远程桌面�
 ```sh
 swift test            # 规则、设置和多语言测试
 make app              # 组装并签名 build/Doppio.app
-make icon             # 用 TeaBottle.swift 重新生成 Resources/AppIcon.icns
 ```
+
+图标的 SVG 源文件在 `design/icon`，`Resources/` 里是导出好的 App 图标和菜单栏模板图。
 
 界面文案在 `Resources/<语言>.lproj/Localizable.strings`。如果某个语言缺了 key、占位符和英文不一致，或者 App 用了未定义的 key，测试都会失败。
 

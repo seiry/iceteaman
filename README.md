@@ -117,8 +117,9 @@ Choose **Uninstall Helper** in Settings (or run `Doppio uninstall-helper`), quit
 ```sh
 swift test            # policy, settings and localization tests
 make app              # assemble and sign build/Doppio.app
-make icon             # regenerate Resources/AppIcon.icns from TeaBottle.swift
 ```
+
+The icon sources (SVG) live in `design/icon`; `Resources/` holds the exported app icons and menu bar templates.
 
 Strings live in `Resources/<language>.lproj/Localizable.strings`. The tests fail when a language is missing a key, a
 placeholder differs from English, or the app uses a key that no table defines.

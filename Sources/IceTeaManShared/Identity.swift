@@ -2,13 +2,14 @@ import Foundation
 import CryptoKit
 import Security
 
-public enum DoppioIdentity {
+public enum AppIdentity {
+    public static let displayName = "IceTea, Man!"
     public static let version = "0.1.0"
-    public static let appBundleIdentifier = "dev.seiry.doppio"
-    public static let helperIdentifier = "dev.seiry.doppio.helper"
-    public static let helperPlistName = "dev.seiry.doppio.helper.plist"
+    public static let appBundleIdentifier = "dev.seiry.iceteaman"
+    public static let helperIdentifier = "dev.seiry.iceteaman.helper"
+    public static let helperPlistName = "dev.seiry.iceteaman.helper.plist"
     public static let machServiceName = helperIdentifier
-    public static let logSubsystem = "dev.seiry.doppio"
+    public static let logSubsystem = "dev.seiry.iceteaman"
 }
 
 public enum CodeSigning {

@@ -1,5 +1,5 @@
 import AppKit
-import DoppioShared
+import IceTeaManShared
 
 enum StatusText {
     static func headline(for state: HelperState) -> String {

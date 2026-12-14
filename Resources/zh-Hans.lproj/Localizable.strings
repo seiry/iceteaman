@@ -15,8 +15,8 @@
 "status.notApplied" = "%@（尚未生效）";
 "status.unknownPercent" = "未知";
 
-"accessibility.awake" = "Doppio：正在保持 Mac 唤醒";
-"accessibility.sleepAllowed" = "Doppio：允许睡眠";
+"accessibility.awake" = "IceTea, Man!：正在保持 Mac 唤醒";
+"accessibility.sleepAllowed" = "IceTea, Man!：允许睡眠";
 
 "error.install" = "无法安装辅助程序";
 "error.uninstall" = "无法卸载辅助程序";
@@ -25,7 +25,7 @@
 
 "menu.settings" = "设置…";
 
-"settings.title" = "Doppio 设置";
+"settings.title" = "IceTea, Man! 设置";
 "settings.general" = "通用";
 "settings.keepAwake.detail" = "插着电时 Mac 永不睡眠：开盖合盖、有没有外接显示器都一样。";
 "settings.floor" = "电池下限";

@@ -1,8 +1,8 @@
-import DoppioShared
+import IceTeaManShared
 import Foundation
 
 struct SettingsStore {
-    let url = URL(fileURLWithPath: "/Library/Application Support/Doppio/settings.json")
+    let url = URL(fileURLWithPath: "/Library/Application Support/IceTeaMan/settings.json")
 
     func load() -> Settings {
         Settings.decode(try? Data(contentsOf: url))

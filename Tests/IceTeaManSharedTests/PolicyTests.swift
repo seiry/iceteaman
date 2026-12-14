@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import DoppioShared
+@testable import IceTeaManShared
 
 struct PolicyTests {
     let settings = Settings(enabled: true, batteryThreshold: 60)

@@ -1,4 +1,6 @@
 SIGN_IDENTITY ?=
+BUILT_APP = build/IceTea, Man!.app
+INSTALLED_APP = /Applications/IceTea, Man!.app
 
 .PHONY: app test install clean
 
@@ -9,10 +11,10 @@ test:
 	swift test
 
 install: app
-	pkill -x Doppio && while pgrep -x Doppio >/dev/null; do sleep 0.1; done || true
-	/bin/rm -rf /Applications/Doppio.app
-	ditto build/Doppio.app /Applications/Doppio.app
-	open /Applications/Doppio.app
+	pkill -x IceTeaMan && while pgrep -x IceTeaMan >/dev/null; do sleep 0.1; done || true
+	/bin/rm -rf "$(INSTALLED_APP)"
+	ditto "$(BUILT_APP)" "$(INSTALLED_APP)"
+	open "$(INSTALLED_APP)"
 
 clean:
 	/bin/rm -rf .build build

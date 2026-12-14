@@ -43,7 +43,7 @@ struct LocalizationTests {
     }
 
     @Test func everyKeyUsedInTheAppExists() throws {
-        let sources = Self.resources.deletingLastPathComponent().appendingPathComponent("Sources/Doppio")
+        let sources = Self.resources.deletingLastPathComponent().appendingPathComponent("Sources/IceTeaMan")
         let files = try FileManager.default.contentsOfDirectory(at: sources, includingPropertiesForKeys: nil)
         let regex = try NSRegularExpression(pattern: #"localized\("([a-zA-Z.]+)""#)
         var used = Set<String>()

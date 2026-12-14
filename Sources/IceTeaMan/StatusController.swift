@@ -1,5 +1,5 @@
 import AppKit
-import DoppioShared
+import IceTeaManShared
 
 final class StatusController: NSObject, NSMenuDelegate {
     private let model: AppModel
@@ -15,7 +15,7 @@ final class StatusController: NSObject, NSMenuDelegate {
         self.model = model
         self.showSettings = showSettings
         super.init()
-        statusItem.autosaveName = "Doppio"
+        statusItem.autosaveName = "IceTeaMan"
         buildMenu()
         model.observe { [weak self] _ in self?.render() }
     }

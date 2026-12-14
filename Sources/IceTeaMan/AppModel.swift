@@ -1,5 +1,5 @@
 import AppKit
-import DoppioShared
+import IceTeaManShared
 import ServiceManagement
 
 final class AppModel {

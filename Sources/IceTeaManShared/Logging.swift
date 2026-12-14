@@ -52,7 +52,7 @@ public struct PowerObservation: Equatable, Sendable {
 
 public enum LogRetention {
     public static let defaultMaxAge: TimeInterval = 3 * 24 * 60 * 60
-    public static let directory = URL(fileURLWithPath: "/Library/Logs/Doppio")
+    public static let directory = URL(fileURLWithPath: "/Library/Logs/IceTeaMan")
 
     public struct File: Sendable {
         public var url: URL

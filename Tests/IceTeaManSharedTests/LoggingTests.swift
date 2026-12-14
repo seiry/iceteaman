@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import DoppioShared
+@testable import IceTeaManShared
 
 struct ObservationTests {
     let base = PowerObservation(
@@ -38,7 +38,7 @@ struct ObservationTests {
 
 struct LogRetentionTests {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
-    let directory = URL(fileURLWithPath: "/Library/Logs/Doppio")
+    let directory = URL(fileURLWithPath: "/Library/Logs/IceTeaMan")
     let day: TimeInterval = 24 * 60 * 60
 
     private func file(_ name: String, age: TimeInterval) -> LogRetention.File {

@@ -4,12 +4,12 @@ import PackageDescription
 let languageMode: [SwiftSetting] = [.swiftLanguageMode(.v5)]
 
 let package = Package(
-    name: "Doppio",
+    name: "IceTeaMan",
     platforms: [.macOS(.v13)],
     targets: [
-        .target(name: "DoppioShared", swiftSettings: languageMode),
-        .executableTarget(name: "Doppio", dependencies: ["DoppioShared"], swiftSettings: languageMode),
-        .executableTarget(name: "DoppioHelper", dependencies: ["DoppioShared"], swiftSettings: languageMode),
-        .testTarget(name: "DoppioSharedTests", dependencies: ["DoppioShared"]),
+        .target(name: "IceTeaManShared", swiftSettings: languageMode),
+        .executableTarget(name: "IceTeaMan", dependencies: ["IceTeaManShared"], swiftSettings: languageMode),
+        .executableTarget(name: "IceTeaManHelper", dependencies: ["IceTeaManShared"], swiftSettings: languageMode),
+        .testTarget(name: "IceTeaManSharedTests", dependencies: ["IceTeaManShared"]),
     ]
 )

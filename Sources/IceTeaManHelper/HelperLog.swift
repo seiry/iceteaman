@@ -1,4 +1,4 @@
-import DoppioShared
+import IceTeaManShared
 import Foundation
 import os
 
@@ -8,7 +8,7 @@ final class HelperLog {
         case start, stop, observe, decision, apply, external, power, heartbeat, settings, client, error
     }
 
-    private let logger = Logger(subsystem: DoppioIdentity.logSubsystem, category: "helper")
+    private let logger = Logger(subsystem: AppIdentity.logSubsystem, category: "helper")
     private let lock = NSLock()
     private let timestamp: DateFormatter = {
         let formatter = DateFormatter()

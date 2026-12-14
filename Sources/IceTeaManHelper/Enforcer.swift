@@ -1,4 +1,4 @@
-import DoppioShared
+import IceTeaManShared
 import Foundation
 
 final class Enforcer {
@@ -24,7 +24,7 @@ final class Enforcer {
     }
 
     func start() {
-        log.write(.start, "helper \(DoppioIdentity.version) pid=\(getpid()) macOS=\(ProcessInfo.processInfo.operatingSystemVersionString) model=\(hardwareModel())")
+        log.write(.start, "helper \(AppIdentity.version) pid=\(getpid()) macOS=\(ProcessInfo.processInfo.operatingSystemVersionString) model=\(hardwareModel())")
         log.write(.start, "settings \(describe(settings)) from \(store.url.path)")
         changes.start()
         if !powerEvents.start() {
@@ -66,7 +66,7 @@ final class Enforcer {
             power: power,
             sleepDisabled: system.sleepDisabled(),
             reason: decision.reason,
-            helperVersion: DoppioIdentity.version
+            helperVersion: AppIdentity.version
         )
     }
 
@@ -108,7 +108,7 @@ final class Enforcer {
 
     private func noteExternalChange(_ observation: PowerObservation) {
         guard let expected = expectedSleepDisabled, observation.sleepDisabled != expected else { return }
-        log.write(.external, "SleepDisabled is \(flag(observation.sleepDisabled)) but Doppio set \(flag(expected)); another process changed it (Amphetamine, a sleep tool, or a manual pmset). Restoring.")
+        log.write(.external, "SleepDisabled is \(flag(observation.sleepDisabled)) but the helper set \(flag(expected)); another process changed it (Amphetamine, a sleep tool, or a manual pmset). Restoring.")
     }
 
     private func heartbeat() {

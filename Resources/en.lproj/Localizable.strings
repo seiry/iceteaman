@@ -15,8 +15,8 @@
 "status.notApplied" = "%@ (not applied yet)";
 "status.unknownPercent" = "unknown";
 
-"accessibility.awake" = "Doppio: keeping Mac awake";
-"accessibility.sleepAllowed" = "Doppio: sleep allowed";
+"accessibility.awake" = "IceTea, Man!: keeping Mac awake";
+"accessibility.sleepAllowed" = "IceTea, Man!: sleep allowed";
 
 "error.install" = "Could not install the helper";
 "error.uninstall" = "Could not uninstall the helper";
@@ -25,7 +25,7 @@
 
 "menu.settings" = "Settings…";
 
-"settings.title" = "Doppio Settings";
+"settings.title" = "IceTea, Man! Settings";
 "settings.general" = "General";
 "settings.keepAwake.detail" = "On power the Mac never sleeps: lid open or closed, with or without an external display.";
 "settings.floor" = "Battery floor";

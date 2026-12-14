@@ -1,4 +1,4 @@
-import DoppioShared
+import IceTeaManShared
 import Foundation
 
 final class HelperService: NSObject, HelperProtocol {
@@ -37,7 +37,7 @@ final class HelperService: NSObject, HelperProtocol {
 final class ListenerDelegate: NSObject, NSXPCListenerDelegate {
     private let service: HelperService
     private let log: HelperLog
-    private let clientRequirement = CodeSigning.requirement(forPeer: DoppioIdentity.appBundleIdentifier)
+    private let clientRequirement = CodeSigning.requirement(forPeer: AppIdentity.appBundleIdentifier)
 
     init(service: HelperService, log: HelperLog) {
         self.service = service
@@ -57,7 +57,7 @@ final class ListenerDelegate: NSObject, NSXPCListenerDelegate {
 let log = HelperLog()
 let enforcer = Enforcer(log: log)
 let listenerDelegate = ListenerDelegate(service: HelperService(enforcer: enforcer, log: log), log: log)
-let listener = NSXPCListener(machServiceName: DoppioIdentity.machServiceName)
+let listener = NSXPCListener(machServiceName: AppIdentity.machServiceName)
 listener.delegate = listenerDelegate
 listener.resume()
 

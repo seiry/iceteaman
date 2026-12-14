@@ -1,9 +1,9 @@
-import DoppioShared
+import IceTeaManShared
 import Foundation
 
 enum CommandLineInterface {
     static let usage = """
-    usage: Doppio <command>
+    usage: IceTeaMan <command>
       status               show helper and power state
       install-helper       register the background helper (may need approval in System Settings)
       uninstall-helper     unregister the helper and restore normal sleep

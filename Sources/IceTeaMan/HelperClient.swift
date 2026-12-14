@@ -1,4 +1,4 @@
-import DoppioShared
+import IceTeaManShared
 import Foundation
 import ServiceManagement
 
@@ -26,7 +26,7 @@ enum HelperClientError: LocalizedError {
 final class HelperClient {
     private static let replyTimeout: TimeInterval = 3
 
-    private let service = SMAppService.daemon(plistName: DoppioIdentity.helperPlistName)
+    private let service = SMAppService.daemon(plistName: AppIdentity.helperPlistName)
     private var connection: NSXPCConnection?
 
     var registration: SMAppService.Status { service.status }
@@ -103,9 +103,9 @@ final class HelperClient {
 
     private func activeConnection() -> NSXPCConnection {
         if let connection { return connection }
-        let connection = NSXPCConnection(machServiceName: DoppioIdentity.machServiceName, options: .privileged)
+        let connection = NSXPCConnection(machServiceName: AppIdentity.machServiceName, options: .privileged)
         connection.remoteObjectInterface = NSXPCInterface(with: HelperProtocol.self)
-        connection.setCodeSigningRequirement(CodeSigning.requirement(forPeer: DoppioIdentity.helperIdentifier))
+        connection.setCodeSigningRequirement(CodeSigning.requirement(forPeer: AppIdentity.helperIdentifier))
         connection.invalidationHandler = { [weak self] in
             DispatchQueue.main.async { self?.connection = nil }
         }

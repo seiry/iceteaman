@@ -1,5 +1,5 @@
 import AppKit
-import DoppioShared
+import IceTeaManShared
 
 final class SettingsWindowController: NSWindowController {
     private static let contentWidth: CGFloat = 440
@@ -126,9 +126,9 @@ final class SettingsWindowController: NSWindowController {
     private func header() -> NSView {
         appIcon.widthAnchor.constraint(equalToConstant: 56).isActive = true
         appIcon.heightAnchor.constraint(equalToConstant: 56).isActive = true
-        let name = NSTextField(labelWithString: "Doppio")
+        let name = NSTextField(labelWithString: AppIdentity.displayName)
         name.font = .systemFont(ofSize: 20, weight: .bold)
-        let version = NSTextField(labelWithString: DoppioIdentity.version)
+        let version = NSTextField(labelWithString: AppIdentity.version)
         version.textColor = .tertiaryLabelColor
         let titleRow = row([name, version])
         titleRow.alignment = .firstBaseline

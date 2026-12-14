@@ -15,7 +15,7 @@
 | 电池 | 低于下限 | 打开 | 恢复系统正常的睡眠规则 |
 | 电池 | 低于下限 | 合上 | 恢复正常睡眠，并由 Doppio 立即让 Mac 睡眠 |
 
-下限默认 60%，可以在菜单或设置窗口里用滑杆调整（0 到 100%，每格 5%）。关掉「保持 Mac 唤醒」后，睡眠完全交还给 macOS。
+下限默认 60%，在设置窗口里用滑杆调整（0 到 100%，每格 5%）。关掉「保持 Mac 唤醒」后，睡眠完全交还给 macOS。
 
 最后一行很关键：合着盖时只是重新允许睡眠，Mac 并不会自己睡下去。考虑不周的工具会让它在包里一直跑到没电。
 
@@ -23,14 +23,14 @@
 
 <img src="docs/settings-zh-Hans.png" alt="Doppio 设置窗口" width="480">
 
-状态栏的咖啡杯在保持唤醒时是实心的，允许睡眠时是空心的。点开菜单能看到当前状态、总开关和下限滑杆；「设置…」（⌘,）打开上面这个窗口，里面有辅助程序的管理、登录时启动、日志，以及电源、电量、屏幕盖和系统睡眠开关的实时状态。界面语言跟随系统，支持英文和简体中文。
+状态栏的咖啡杯在保持唤醒时是实心的，允许睡眠时是空心的。菜单保持精简：当前状态、总开关和电量保底。「设置…」（⌘,）打开上面这个窗口，里面有下限滑杆、辅助程序的管理、登录时启动、日志，以及电源、电量、屏幕盖和系统睡眠开关的实时状态。界面语言跟随系统，支持英文和简体中文。
 
 ## 工作原理
 
 能拦住合盖睡眠的只有内核的 `SleepDisabled` 开关，用 `pmset -a disablesleep 1` 设置。电源断言（`caffeinate`、IOPMAssertion）只能阻止闲置睡眠。修改这个开关需要 root 权限，所以 Doppio 分成两部分：
 
 - **Doppio.app**：状态栏界面，用 AppKit 编写，从不以 root 运行。
-- **DoppioHelper**：放在 App 包里的 launchd 守护进程，通过 [`SMAppService.daemon`](https://developer.apple.com/documentation/servicemanagement/smappservice) 注册。规则由它执行：每 10 秒以及每次电源变化时，检查电源、电量和屏幕盖；如果别的程序（其他防睡工具、手动执行的 `pmset`）改动了开关，它会重新设回来。
+- **DoppioHelper**：放在 App 包里的 launchd 守护进程，通过 [`SMAppService.daemon`](https://developer.apple.com/documentation/servicemanagement/smappservice) 注册。规则由它执行：插电、拔电、电量变化、开盖合盖都会立即触发；另有每 10 秒一次的兜底检查，如果别的程序（其他防睡工具、手动执行的 `pmset`）改动了开关，它会重新设回来。
 
 ### 权限
 
@@ -39,7 +39,20 @@
 - 辅助程序只做两件需要特权的事：`pmset -a disablesleep 0|1` 和 `pmset sleepnow`。设置保存在 `/Library/Application Support/Doppio/settings.json`，属主是 root，只有辅助程序会写它。
 - 卸载辅助程序（在设置窗口或命令行里）会注销它，辅助程序退出前会恢复正常睡眠。
 
-状态变化记录在 `/Library/Logs/Doppio/helper.log`，同时写入系统统一日志（subsystem `dev.seiry.doppio`）。
+### 日志
+
+辅助程序会记详细日志，Mac 意外睡着后可以照着日志还原经过。日志按天分文件，路径是 `/Library/Logs/Doppio/helper-年-月-日.log`，超过三天的自动删除；同样的内容也写入系统统一日志（subsystem `dev.seiry.doppio`）。设置窗口里的「打开日志」会打开当天的文件。
+
+| 标签 | 记录内容 |
+| --- | --- |
+| `[power]` | 系统即将睡眠（附睡眠原因）和唤醒（附唤醒原因），以及那一刻的完整状态 |
+| `[external]` | `SleepDisabled` 被 Doppio 以外的程序改动，随后 Doppio 会改回来 |
+| `[observe]` | 电源、电量、充电、屏幕盖、合盖是否会导致睡眠（即有没有外接显示器）、`SleepDisabled`、散热状态，任何一项变化都会记录，并注明变了什么、因何检查 |
+| `[decision]` / `[apply]` | 规则判断结果、每次 `pmset` 调用和之后读回的值、主动请求睡眠 |
+| `[heartbeat]` | 每五分钟一次完整快照；中间断了几个小时，说明那段时间 Mac 在睡眠 |
+| `[settings]` / `[client]` / `[error]` | 设置的新旧值、App 的连接、各种错误 |
+
+一次典型的意外睡眠在日志里是这样的：先是 `[observe] ... lid=closed clamshellCausesSleep=yes SleepDisabled=0`，接着是 `[power] SYSTEM WILL SLEEP (last sleep reason: Clamshell Sleep)`。
 
 ## 安装
 

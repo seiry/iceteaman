@@ -15,6 +15,25 @@ enum StatusText {
         }
     }
 
+    static func menuLine(for state: HelperState) -> String {
+        switch state {
+        case .notInstalled:
+            return localized("menu.state.notInstalled")
+        case .needsApproval:
+            return localized("menu.state.needsApproval")
+        case .unreachable:
+            return localized("menu.state.unreachable")
+        case let .running(status):
+            switch status.reason {
+            case .disabled: return localized("menu.state.off")
+            case .onAC: return localized("menu.state.onAC")
+            case .batteryAboveThreshold: return localized("menu.state.awakeOnBattery", percent(status))
+            case .batteryBelowThreshold: return localized("menu.state.canSleep", percent(status))
+            case .batteryUnknown: return localized("menu.state.canSleep", percent(status))
+            }
+        }
+    }
+
     static func color(for state: HelperState) -> NSColor {
         guard case let .running(status) = state else { return .systemOrange }
         return status.sleepDisabled ? .systemGreen : .secondaryLabelColor

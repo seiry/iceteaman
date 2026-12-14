@@ -4,11 +4,11 @@ import ServiceManagement
 
 final class AppModel {
     private static let refreshInterval: TimeInterval = 15
-    static let logURL = URL(fileURLWithPath: "/Library/Logs/Doppio/helper.log")
 
     private let client = HelperClient()
     private var observers: [(HelperState) -> Void] = []
     private var timer: Timer?
+    private lazy var changes = PowerChangeMonitor { [weak self] _ in self?.refreshSoon() }
     private(set) var state: HelperState = .notInstalled
     private(set) var hasLoaded = false
 
@@ -29,6 +29,7 @@ final class AppModel {
     }
 
     func startRefreshing() {
+        changes.start()
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: Self.refreshInterval, repeats: true) { [weak self] _ in
             self?.refresh()
@@ -37,6 +38,12 @@ final class AppModel {
 
     func refresh() {
         client.fetchState { [weak self] in self?.publish($0) }
+    }
+
+    /// The helper gets the same notification; asking at once could race it and show the old state.
+    private func refreshSoon() {
+        refresh()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.refresh() }
     }
 
     func update(_ change: (inout Settings) -> Void) {
@@ -71,7 +78,8 @@ final class AppModel {
     }
 
     func openLog() {
-        NSWorkspace.shared.open(Self.logURL)
+        let today = LogRetention.currentFile()
+        NSWorkspace.shared.open(FileManager.default.fileExists(atPath: today.path) ? today : LogRetention.directory)
     }
 
     private func publish(_ state: HelperState) {

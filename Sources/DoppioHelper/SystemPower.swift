@@ -16,8 +16,25 @@ enum PmsetError: Error, CustomStringConvertible {
 
 struct SystemPower {
     func snapshot() -> PowerSnapshot {
-        PowerSnapshot(source: powerSource(), batteryPercent: batteryPercent(), lidClosed: rootDomainBool("AppleClamshellState"))
+        PowerSnapshot(source: powerSource(), batteryPercent: battery().percent, lidClosed: rootDomainBool("AppleClamshellState"))
     }
+
+    func observation() -> PowerObservation {
+        let battery = battery()
+        return PowerObservation(
+            source: powerSource(),
+            batteryPercent: battery.percent,
+            charging: battery.charging,
+            lidClosed: rootDomainBool("AppleClamshellState"),
+            clamshellCausesSleep: rootDomainBool("AppleClamshellCausesSleep"),
+            sleepDisabled: sleepDisabled(),
+            thermalState: thermalState()
+        )
+    }
+
+    func lastSleepReason() -> String { rootDomainString("Last Sleep Reason") }
+
+    func wakeReason() -> String { "\(rootDomainString("Wake Reason")) (type: \(rootDomainString("Wake Type")))" }
 
     func sleepDisabled() -> Bool {
         rootDomainBool("SleepDisabled")
@@ -37,7 +54,7 @@ struct SystemPower {
         return providing == kIOPSBatteryPowerValue ? .battery : .ac
     }
 
-    private func batteryPercent() -> Int? {
+    private func battery() -> (percent: Int?, charging: Bool) {
         let info = IOPSCopyPowerSourcesInfo().takeRetainedValue()
         let sources = IOPSCopyPowerSourcesList(info).takeRetainedValue() as [CFTypeRef]
         for source in sources {
@@ -48,17 +65,35 @@ struct SystemPower {
                 let maximum = description[kIOPSMaxCapacityKey] as? Int,
                 maximum > 0
             else { continue }
-            return Int((Double(current) / Double(maximum) * 100).rounded())
+            let charging = description[kIOPSIsChargingKey] as? Bool ?? false
+            return (Int((Double(current) / Double(maximum) * 100).rounded()), charging)
         }
-        return nil
+        return (nil, false)
+    }
+
+    private func thermalState() -> String {
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: return "nominal"
+        case .fair: return "fair"
+        case .serious: return "serious"
+        case .critical: return "critical"
+        @unknown default: return "unknown"
+        }
     }
 
     private func rootDomainBool(_ key: String) -> Bool {
+        (rootDomainProperty(key) as? Bool) ?? false
+    }
+
+    private func rootDomainString(_ key: String) -> String {
+        (rootDomainProperty(key) as? String) ?? "unknown"
+    }
+
+    private func rootDomainProperty(_ key: String) -> Any? {
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
-        guard service != 0 else { return false }
+        guard service != 0 else { return nil }
         defer { IOObjectRelease(service) }
-        let value = IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
-        return (value as? Bool) ?? false
+        return IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
     }
 
     private func pmset(_ arguments: [String]) throws {

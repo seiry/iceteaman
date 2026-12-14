@@ -1,14 +1,8 @@
 "menu.keepAwake" = "Keep Mac Awake";
 "menu.installHelper" = "Install Helper…";
-"menu.approveHelper" = "Approve Helper in System Settings…";
 "menu.reinstallHelper" = "Reinstall Helper…";
 "menu.uninstallHelper" = "Uninstall Helper";
 "menu.launchAtLogin" = "Launch at Login";
-"menu.about" = "About Doppio";
-"menu.quit" = "Quit Doppio";
-
-"slider.untilEmpty" = "On battery: stay awake until empty";
-"slider.downTo" = "On battery: stay awake down to %d%%";
 
 "status.notInstalled" = "Helper not installed";
 "status.needsApproval" = "Helper waiting for approval";
@@ -23,8 +17,6 @@
 
 "accessibility.awake" = "Doppio: keeping Mac awake";
 "accessibility.sleepAllowed" = "Doppio: sleep allowed";
-
-"about.credits" = "Keeps your Mac awake on power, lid open or closed.";
 
 "error.install" = "Could not install the helper";
 "error.uninstall" = "Could not uninstall the helper";
@@ -55,3 +47,15 @@
 "value.lidClosed" = "Closed";
 "value.sleepBlocked" = "Blocked (SleepDisabled = 1)";
 "value.sleepAllowed" = "Allowed";
+
+"menu.toggle" = "Keep Awake";
+"menu.floor" = "Battery floor: %d%%";
+"menu.approveHelper" = "Approve Helper…";
+"menu.quit" = "Quit";
+"menu.state.onAC" = "Awake: on power";
+"menu.state.awakeOnBattery" = "Awake: battery %@";
+"menu.state.canSleep" = "Can sleep: battery %@";
+"menu.state.off" = "Off";
+"menu.state.notInstalled" = "Helper not installed";
+"menu.state.needsApproval" = "Helper needs approval";
+"menu.state.unreachable" = "Helper not responding";

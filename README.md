@@ -17,14 +17,15 @@ on it) or lose their closed-display mode mid-session on Apple silicon and let th
 | Battery | below the floor | open | Normal sleep rules apply again |
 | Battery | below the floor | closed | Normal sleep, and Doppio asks the Mac to sleep right away |
 
-The floor defaults to 60 % and is set with the slider in the menu or in Settings (0 to 100 %, in steps of 5). Turning
+The floor defaults to 60 % and is set with the slider in Settings (0 to 100 %, in steps of 5). Turning
 **Keep Mac Awake** off hands sleep back to macOS completely.
 
 <img src="docs/settings-en.png" alt="Doppio Settings window" width="480">
 
-The menu bar cup is filled while Doppio keeps the Mac awake and hollow while sleep is allowed. Its menu has the
-current state, the on/off switch and the floor slider; **Settings…** (⌘,) opens the window above with the helper
-controls, Launch at Login, the log and a live view of power, battery, lid and the system sleep flag. The interface
+The menu bar cup is filled while Doppio keeps the Mac awake and hollow while sleep is allowed. Its menu stays short:
+the current state, the on/off switch and the battery floor. **Settings…** (⌘,) opens the window above with the floor
+slider, the helper controls, Launch at Login, the log and a live view of power, battery, lid and the system sleep
+flag. The interface
 follows the system language: English and Simplified Chinese.
 
 The last row matters: re-enabling sleep while the lid is already shut does not make a Mac sleep on its own, so a naive
@@ -42,8 +43,9 @@ needs root, so Doppio is split in two:
 - **Doppio.app**: the menu bar UI, written in AppKit. It never runs as root.
 - **DoppioHelper**: a launchd daemon inside the app bundle, registered with
   [`SMAppService.daemon`](https://developer.apple.com/documentation/servicemanagement/smappservice). It owns the
-  rules: it re-checks power, battery and lid every 10 seconds and on every power-source change, and re-asserts the
-  flag if anything else (another keep-awake app, a stray `pmset`) flips it.
+  rules and reacts at once to plugging in, unplugging, battery level changes and the lid opening or closing. A
+  10-second check backs that up and re-asserts the flag if anything else (another keep-awake app, a stray `pmset`)
+  flips it.
 
 ### Privileges
 
@@ -56,7 +58,23 @@ needs root, so Doppio is split in two:
   `/Library/Application Support/Doppio/settings.json`, owned by root and written only by the helper.
 - Uninstalling the helper (menu or CLI) unregisters it; on its way out the helper restores normal sleep.
 
-Transitions are logged to `/Library/Logs/Doppio/helper.log` and to the unified log (subsystem `dev.seiry.doppio`).
+### Logs
+
+The helper keeps a detailed log so an unexpected sleep can be traced afterwards. Files are daily,
+`/Library/Logs/Doppio/helper-YYYY-MM-DD.log`, and files older than three days are deleted automatically. The same
+lines go to the unified log (subsystem `dev.seiry.doppio`). **Open Log** in Settings opens today's file.
+
+| Tag | What it records |
+| --- | --- |
+| `[power]` | The system about to sleep (with the sleep reason) and waking (with the wake reason), plus the full state at that moment |
+| `[external]` | `SleepDisabled` changed by something other than Doppio, before Doppio puts it back |
+| `[observe]` | Any change in power source, battery, charging, lid, whether closing the lid would sleep (no external display), `SleepDisabled` or thermal state, naming what changed and why it was checked |
+| `[decision]` / `[apply]` | Rule outcome, each `pmset` call and the value read back afterwards, sleep requests |
+| `[heartbeat]` | A full snapshot every five minutes; a gap of hours means the Mac was asleep |
+| `[settings]` / `[client]` / `[error]` | Setting changes with the old and new value, app connections, failures |
+
+A typical incident reads like this: `[observe] ... lid=closed clamshellCausesSleep=yes SleepDisabled=0`, then
+`[power] SYSTEM WILL SLEEP (last sleep reason: Clamshell Sleep)`.
 
 ## Install
 

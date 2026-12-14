@@ -22,7 +22,7 @@ The floor defaults to 60 % and is set with the slider in Settings (0 to 100 %, i
 
 <img src="docs/settings-en.png" alt="Doppio Settings window" width="480">
 
-The menu bar cup is filled while Doppio keeps the Mac awake and hollow while sleep is allowed. Its menu stays short:
+The menu bar iced tea bottle is full while Doppio keeps the Mac awake and empty while sleep is allowed. Its menu stays short:
 the current state, the on/off switch and the battery floor. **Settings…** (⌘,) opens the window above with the floor
 slider, the helper controls, Launch at Login, the log and a live view of power, battery, lid and the system sleep
 flag. The interface
@@ -85,7 +85,7 @@ make install          # build, copy to /Applications, launch
 ```
 
 On first launch the Settings window opens: choose **Install Helper…** and approve Doppio in System Settings. If a
-menu bar manager (Bartender, Ice, Dimble) hides new items, move the cup into the visible area.
+menu bar manager (Bartender, Ice, Dimble) hides new items, move the bottle into the visible area.
 
 `make app` only builds `build/Doppio.app`. It signs with the first Apple Development or Developer ID identity in your
 keychain; a free Personal Team works (Xcode creates the certificate the first time it signs anything for that team).
@@ -117,7 +117,7 @@ Choose **Uninstall Helper** in Settings (or run `Doppio uninstall-helper`), quit
 ```sh
 swift test            # policy, settings and localization tests
 make app              # assemble and sign build/Doppio.app
-make icon             # regenerate Resources/AppIcon.icns from the SF Symbol
+make icon             # regenerate Resources/AppIcon.icns from TeaBottle.swift
 ```
 
 Strings live in `Resources/<language>.lproj/Localizable.strings`. The tests fail when a language is missing a key, a

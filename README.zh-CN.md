@@ -23,7 +23,7 @@
 
 <img src="docs/settings-zh-Hans.png" alt="Doppio 设置窗口" width="480">
 
-状态栏的咖啡杯在保持唤醒时是实心的，允许睡眠时是空心的。菜单保持精简：当前状态、总开关和电量保底。「设置…」（⌘,）打开上面这个窗口，里面有下限滑杆、辅助程序的管理、登录时启动、日志，以及电源、电量、屏幕盖和系统睡眠开关的实时状态。界面语言跟随系统，支持英文和简体中文。
+状态栏的冰红茶瓶在保持唤醒时装满茶，允许睡眠时是空瓶。菜单保持精简：当前状态、总开关和电量保底。「设置…」（⌘,）打开上面这个窗口，里面有下限滑杆、辅助程序的管理、登录时启动、日志，以及电源、电量、屏幕盖和系统睡眠开关的实时状态。界面语言跟随系统，支持英文和简体中文。
 
 ## 工作原理
 
@@ -62,7 +62,7 @@
 make install          # 构建、拷贝到 /Applications 并启动
 ```
 
-首次启动会打开设置窗口：点「安装辅助程序…」，然后在系统设置里批准 Doppio。如果你用了菜单栏管理工具（Bartender、Ice、Dimble），新图标可能被收进隐藏区，把咖啡杯拖到常显区即可。
+首次启动会打开设置窗口：点「安装辅助程序…」，然后在系统设置里批准 Doppio。如果你用了菜单栏管理工具（Bartender、Ice、Dimble），新图标可能被收进隐藏区，把茶瓶拖到常显区即可。
 
 `make app` 只构建 `build/Doppio.app`，自动使用钥匙串里第一个 Apple Development 或 Developer ID 证书签名。免费的 Personal Team 就够用（Xcode 第一次为这个 team 签名时会自动创建证书）。可以用 `SIGN_IDENTITY="…"` 指定。
 
@@ -89,7 +89,7 @@ App 的可执行文件同时也是命令行工具，通过 SSH 或远程桌面�
 ```sh
 swift test            # 规则、设置和多语言测试
 make app              # 组装并签名 build/Doppio.app
-make icon             # 用 SF Symbol 重新生成 Resources/AppIcon.icns
+make icon             # 用 TeaBottle.swift 重新生成 Resources/AppIcon.icns
 ```
 
 界面文案在 `Resources/<语言>.lproj/Localizable.strings`。如果某个语言缺了 key、占位符和英文不一致，或者 App 用了未定义的 key，测试都会失败。

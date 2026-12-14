@@ -87,8 +87,13 @@ make install          # build, copy to /Applications, launch
 On first launch the Settings window opens: choose **Install Helper…** and approve Doppio in System Settings. If a
 menu bar manager (Bartender, Ice, Dimble) hides new items, move the cup into the visible area.
 
-`make app` only builds `build/Doppio.app`. Pass `SIGN_IDENTITY="Developer ID Application: …"` to sign with a real
-identity instead of ad-hoc.
+`make app` only builds `build/Doppio.app`. It signs with the first Apple Development or Developer ID identity in your
+keychain; a free Personal Team works (Xcode creates the certificate the first time it signs anything for that team).
+Override with `SIGN_IDENTITY="…"`.
+
+Sign with a team. launchd ties the helper to the signature it saw at registration: with a team ID that is the team and
+the helper's identifier, so rebuilt helpers keep running; an ad-hoc helper is tied to its exact cdhash, and every
+rebuild of it fails with exit 78 until you uninstall the helper, install it again and approve it again.
 
 ## Command line
 

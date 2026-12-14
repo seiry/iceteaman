@@ -64,7 +64,9 @@ make install          # 构建、拷贝到 /Applications 并启动
 
 首次启动会打开设置窗口：点「安装辅助程序…」，然后在系统设置里批准 Doppio。如果你用了菜单栏管理工具（Bartender、Ice、Dimble），新图标可能被收进隐藏区，把咖啡杯拖到常显区即可。
 
-`make app` 只构建 `build/Doppio.app`。传入 `SIGN_IDENTITY="Developer ID Application: …"` 可以用正式证书代替 ad-hoc 签名。
+`make app` 只构建 `build/Doppio.app`，自动使用钥匙串里第一个 Apple Development 或 Developer ID 证书签名。免费的 Personal Team 就够用（Xcode 第一次为这个 team 签名时会自动创建证书）。可以用 `SIGN_IDENTITY="…"` 指定。
+
+请用带 team 的证书签名。launchd 会按注册时看到的签名约束辅助程序：有 Team ID 时约束的是 team 和辅助程序的 identifier，重新构建的辅助程序照样能跑；ad-hoc 签名则约束精确的 cdhash，每次重新构建都会以 exit 78 启动失败，必须卸载辅助程序、重新安装并再次批准。
 
 ## 命令行
 

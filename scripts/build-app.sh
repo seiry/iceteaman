@@ -5,14 +5,13 @@ cd "$(dirname "$0")/.."
 
 CONFIGURATION="${CONFIGURATION:-release}"
 APP="build/Doppio.app"
-LOCAL_KEYCHAIN="$HOME/Library/Keychains/doppio-signing.keychain-db"
-KEYCHAIN_ARGS=()
-if [[ -z "${SIGN_IDENTITY:-}" && -f "$LOCAL_KEYCHAIN" ]]; then
-  security unlock-keychain -p "$(<"$HOME/.config/doppio-signing/keychain-password")" "$LOCAL_KEYCHAIN"
-  SIGN_IDENTITY="$(security find-identity -p codesigning "$LOCAL_KEYCHAIN" | awk '/"Doppio Local Signing"/ { print $2; exit }')"
-  KEYCHAIN_ARGS=(--keychain "$LOCAL_KEYCHAIN")
+if [[ -z "${SIGN_IDENTITY:-}" ]]; then
+  SIGN_IDENTITY="$(security find-identity -v -p codesigning | awk -F'"' '/"(Apple Development|Developer ID Application): / { print $2; exit }')"
 fi
-SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+if [[ -z "$SIGN_IDENTITY" ]]; then
+  echo "warning: no Apple Development identity; ad-hoc signing makes launchd pin the helper by cdhash" >&2
+  SIGN_IDENTITY="-"
+fi
 ARCHS=(--arch arm64 --arch x86_64)
 
 swift build -c "$CONFIGURATION" "${ARCHS[@]}"
@@ -26,7 +25,7 @@ cp Resources/dev.seiry.doppio.helper.plist "$APP/Contents/Library/LaunchDaemons/
 cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
 
-sign() { codesign --force --options runtime --timestamp=none --sign "$SIGN_IDENTITY" ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} "$@"; }
+sign() { codesign --force --options runtime --timestamp=none --sign "$SIGN_IDENTITY" "$@"; }
 sign --identifier dev.seiry.doppio.helper "$APP/Contents/MacOS/DoppioHelper"
 sign "$APP"
 codesign --verify --deep --strict "$APP"

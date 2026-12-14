@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 
 CONFIGURATION="${CONFIGURATION:-release}"
 APP="build/IceTea, Man!.app"
+VERSION="${VERSION:-$(TZ=Asia/Shanghai date +%Y.%m%d.%H%M)}"
 if [[ -z "${SIGN_IDENTITY:-}" ]]; then
   SIGN_IDENTITY="$(security find-identity -v -p codesigning | awk -F'"' '/"(Apple Development|Developer ID Application): / { print $2; exit }')"
 fi
@@ -21,6 +22,7 @@ BIN_DIR="$(swift build -c "$CONFIGURATION" "${ARCHS[@]}" --show-bin-path)"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Library/LaunchDaemons"
 cp "$BIN_DIR/IceTeaMan" "$BIN_DIR/IceTeaManHelper" "$APP/Contents/MacOS/"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" -c "Set :CFBundleVersion $VERSION" "$APP/Contents/Info.plist"
 cp Resources/dev.seiry.iceteaman.helper.plist "$APP/Contents/Library/LaunchDaemons/"
 cp Resources/AppIcon.icns Resources/AppIconEmpty.icns Resources/MenuBar/*.png "$APP/Contents/Resources/"
 cp -R Resources/*.lproj "$APP/Contents/Resources/"
@@ -31,4 +33,4 @@ sign "$APP"
 codesign --verify --deep --strict "$APP"
 codesign -dr - "$APP/Contents/MacOS/IceTeaManHelper" 2>&1 | grep designated
 
-echo "Built $APP (signed with: $SIGN_IDENTITY)"
+echo "Built $APP $VERSION (signed with: $SIGN_IDENTITY)"

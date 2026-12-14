@@ -4,7 +4,7 @@ import Security
 
 public enum AppIdentity {
     public static let displayName = "IceTea, Man!"
-    public static let version = "0.1.0"
+    public static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
     public static let appBundleIdentifier = "dev.seiry.iceteaman"
     public static let helperIdentifier = "dev.seiry.iceteaman.helper"
     public static let helperPlistName = "dev.seiry.iceteaman.helper.plist"

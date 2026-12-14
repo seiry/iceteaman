@@ -1,10 +1,42 @@
-# IceTea, Man!
+<p align="center">
+  <img src="docs/logo.png" alt="IceTea, Man! 图标" width="256">
+</p>
 
-[English](README.md) · **简体中文**
+<h1 align="center">IceTea, Man!</h1>
+
+<p align="center"><a href="README.md">English</a> · <b>简体中文</b></p>
 
 一个 macOS 状态栏小工具：插着电时让 Mac 一直保持唤醒，开盖合盖、有没有外接显示器都一样；拔电后电量掉到你设定的下限以下，再让它恢复正常睡眠。
 
-写它是因为常见的防睡工具都有短板：基于 `caffeinate` 的工具根本拦不住合盖睡眠；另一些工具的合盖模式在 Apple 芯片上会在会话中途悄悄失效，合着盖的 Mac 就睡过去了。
+## 为什么做这个项目
+
+某天晚上，一台插着电、合着盖、通过 KVM 切换器接外接显示器的 MacBook 睡着了，一睡就是 18 个小时，远程完全连不上。当时安非他命（Amphetamine 5.3.2）正开着合盖模式。系统日志还原了经过：
+
+| 时间 | 发生了什么 |
+| --- | --- |
+| 22:22 | KVM 把显示器切到了另一台电脑。没有显示器之后，合着的盖子就意味着睡眠（`AppleClamshellCausesSleep = Yes`） |
+| 22:53 | Mac 睡着了：`Clamshell Sleep` |
+| 第二天 16:58 | 有人打开屏幕盖，它才醒过来 |
+
+安非他命依然报告 `closed display mode enabled = true`，可真正拦住合盖睡眠的内核开关 `SleepDisabled` 是 0。
+
+这次暴露了安非他命的几个问题：
+
+- 它的合盖模式就是通过一个辅助脚本加一条 sudoers 规则，执行一次 `sudo pmset -a disablesleep 1`。之后它只相信自己记录的状态：开关被改回 0 以后（是什么改的，我们始终没查到），它既没发现，也没有重新设置，界面上还一直显示合盖模式开着。
+- 它的模型是会话和触发器。我们要的是一条常驻规则：插电永不睡眠，用电池时只在电量高于下限时保持唤醒。这在它那里没法直接表达。
+- 出事后没有任何记录。还原经过要翻 `pmset -g log`、IORegistry，再加上安非他命自己的 AppleScript 状态。
+
+我们看过的其他工具，要么靠电源断言（`caffeinate` 和基于它的工具），根本拦不住合盖睡眠；要么只是手动切换 `disablesleep`，没有任何规则。
+
+所以 IceTea, Man! 反过来设计：
+
+- 用规则代替会话：电源、电量下限和屏幕盖，任何一个变化都会重新判断。
+- 以内核开关为准：每次电源或屏幕盖变化都检查，另外每 10 秒再查一次；被别的程序改掉就立刻改回来，并在日志里记一条 `[external]`。
+- 每个决定都写进日志，下次再意外睡着，日志自己就能说清楚（见[日志](#日志)）。
+
+## 名字的由来
+
+IceTea, Man! 的灵感来自科比。在中文互联网上，他和冰红茶分不开，起因是 2008 年北京奥运会期间一张他拿着冰红茶的照片；还有他 2016 年退役演讲开头那声 "Man"，那场演讲以 "What can I say? Mamba out." 收尾。一台拒绝睡觉的 Mac，就该有点曼巴精神。
 
 ## 规则
 
@@ -56,13 +88,25 @@
 
 ## 安装
 
-需要 macOS 13 或更高版本，以及 Xcode（或 Swift 工具链）。构建出来的是通用二进制。
+### 下载
+
+从 [Releases](https://github.com/seiry/iceteaman/releases) 下载最新的 `IceTeaMan-<版本号>.zip`，解压后把 **IceTea, Man!.app** 拖进 `/Applications`。版本号就是北京时间的构建时间，格式 `YYYY.MMDD.HHmm`（`2026.1214.1930` 表示 2026 年 12 月 14 日 19:30 构建）。
+
+App 没有经过公证，第一次打开会被 macOS 拦下。到「系统设置 → 隐私与安全性」里点「仍要打开」，或者清掉隔离标记：
 
 ```sh
-make install          # 构建、拷贝到 /Applications 并启动
+xattr -dr com.apple.quarantine '/Applications/IceTea, Man!.app'
 ```
 
 首次启动会打开设置窗口：点「安装辅助程序…」，然后在系统设置里批准 IceTea, Man!。如果你用了菜单栏管理工具（Bartender、Ice、Dimble），新图标可能被收进隐藏区，把茶瓶拖到常显区即可。
+
+### 从源码构建
+
+需要 macOS 13 或更高版本，以及 Xcode（或 Swift 工具链）。构建出的是通用二进制。
+
+```sh
+make install          # 构建、复制到 /Applications 并启动
+```
 
 `make app` 只构建 `build/IceTea, Man!.app`，自动使用钥匙串里第一个 Apple Development 或 Developer ID 证书签名。免费的 Personal Team 就够用（Xcode 第一次为这个 team 签名时会自动创建证书）。可以用 `SIGN_IDENTITY="…"` 指定。
 
@@ -90,6 +134,12 @@ App 的可执行文件同时也是命令行工具，通过 SSH 或远程桌面�
 swift test            # 规则、设置和多语言测试
 make app              # 组装并签名 build/IceTea, Man!.app
 ```
+
+### 发布
+
+`.github/workflows/release.yml` 手动触发（`gh workflow run release.yml`，或在 Actions 页点 **Run workflow**）。它会跑测试、构建通用二进制、打上当前的 `YYYY.MMDD.HHmm` 版本号、打包成 zip，并发布一个标签为 `v<版本号>` 的 GitHub Release。
+
+没有配置签名 secret 时，发布包是 ad-hoc 签名，每次更新都得卸载辅助程序、重新安装并再批准一次（见上文）。要用你的 team 签名，在仓库里加两个 secret：`SIGNING_P12` 是导出的 Apple Development（或 Developer ID）身份的 base64，`SIGNING_P12_PASSWORD` 是导出时设的密码。
 
 图标的 SVG 源文件在 `design/icon`，`Resources/` 里是导出好的 App 图标和菜单栏图标。
 

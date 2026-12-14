@@ -1,12 +1,54 @@
-# IceTea, Man!
+<p align="center">
+  <img src="docs/logo.png" alt="IceTea, Man! icon" width="256">
+</p>
 
-**English** · [简体中文](README.zh-CN.md)
+<h1 align="center">IceTea, Man!</h1>
+
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
 
 A small macOS menu bar app that keeps your Mac awake while it is on power, lid open or closed, with or without an
 external display, and lets it sleep again once the battery drops below a floor you choose.
 
-It exists because the usual keep-awake tools either cannot stop clamshell sleep at all (`caffeinate` and the apps built
-on it) or lose their closed-display mode mid-session on Apple silicon and let the Mac fall asleep with the lid shut.
+## Why this exists
+
+One night a MacBook on power, lid closed, driving an external monitor through a KVM switch, fell asleep and stayed
+asleep for 18 hours. Nothing could reach it remotely. Amphetamine 5.3.2 was running with its closed-display mode on.
+The system logs told the story:
+
+| Time | What happened |
+| --- | --- |
+| 22:22 | The KVM switched the monitor to another computer. With no display left, a closed lid now meant sleep (`AppleClamshellCausesSleep = Yes`) |
+| 22:53 | The Mac went to sleep: `Clamshell Sleep` |
+| 16:58 next day | Someone opened the lid and it woke up |
+
+Amphetamine still reported `closed display mode enabled = true`. The kernel flag that actually blocks clamshell sleep,
+`SleepDisabled`, was 0.
+
+What that showed about Amphetamine:
+
+- Its closed-display mode is a `sudo pmset -a disablesleep 1` run through a helper script and a sudoers entry. The app
+  then trusts its own idea of the state: when the flag went back to 0 (we never found what reset it), it neither
+  noticed nor set it again, and kept showing the mode as on.
+- It works in sessions and triggers. What we wanted is a standing rule: on power never sleep, on battery stay awake
+  only above a charge floor. That is not something it can express directly.
+- Nothing recorded the failure. Piecing it together took `pmset -g log`, the IORegistry and Amphetamine's own
+  AppleScript state.
+
+The other tools we looked at either rely on power assertions (`caffeinate` and the apps built on it), which cannot stop
+clamshell sleep at all, or flip `disablesleep` by hand with no rules attached.
+
+So IceTea, Man! is built the other way round:
+
+- A rule instead of a session: the power source, the battery floor and the lid decide, every time one of them changes.
+- The kernel flag is the source of truth. It is checked on every power and lid event and every 10 seconds; if anything
+  else flips it, it goes straight back and the change is logged as `[external]`.
+- Every decision is written to a log, so the next surprise sleep explains itself (see [Logs](#logs)).
+
+## The name
+
+IceTea, Man! is a nod to Kobe Bryant. On the Chinese internet he is forever linked to iced red tea, thanks to a photo of
+him holding a bottle at the 2008 Beijing Olympics, and to the "Man" that opened his 2016 farewell speech, the one that
+ended with "What can I say? Mamba out." A Mac that refuses to sleep deserves some Mamba mentality.
 
 ## Rules
 
@@ -78,14 +120,29 @@ A typical incident reads like this: `[observe] ... lid=closed clamshellCausesSle
 
 ## Install
 
+### Download
+
+Grab the latest `IceTeaMan-<version>.zip` from [Releases](https://github.com/seiry/iceteaman/releases), unzip it and
+move **IceTea, Man!.app** to `/Applications`. Versions are the build time in Beijing time, `YYYY.MMDD.HHmm`
+(`2026.1214.1930` was built on 14 December 2026 at 19:30).
+
+The app is not notarized, so macOS blocks the first launch. Open **System Settings → Privacy & Security** and choose
+**Open Anyway**, or clear the quarantine flag:
+
+```sh
+xattr -dr com.apple.quarantine '/Applications/IceTea, Man!.app'
+```
+
+On first launch the Settings window opens: choose **Install Helper…** and approve IceTea, Man! in System Settings. If a
+menu bar manager (Bartender, Ice, Dimble) hides new items, move the bottle into the visible area.
+
+### Build from source
+
 Requires macOS 13 or later and Xcode (or the Swift toolchain). Builds a universal binary.
 
 ```sh
 make install          # build, copy to /Applications, launch
 ```
-
-On first launch the Settings window opens: choose **Install Helper…** and approve IceTea, Man! in System Settings. If a
-menu bar manager (Bartender, Ice, Dimble) hides new items, move the bottle into the visible area.
 
 `make app` only builds `build/IceTea, Man!.app`. It signs with the first Apple Development or Developer ID identity in your
 keychain; a free Personal Team works (Xcode creates the certificate the first time it signs anything for that team).
@@ -118,6 +175,16 @@ Choose **Uninstall Helper** in Settings (or run `IceTeaMan uninstall-helper`), q
 swift test            # policy, settings and localization tests
 make app              # assemble and sign build/IceTea, Man!.app
 ```
+
+### Releases
+
+`.github/workflows/release.yml` runs on demand (`gh workflow run release.yml`, or **Run workflow** in the Actions tab).
+It tests, builds the universal app, stamps it with the current `YYYY.MMDD.HHmm`, zips it and publishes a GitHub
+release tagged `v<version>`.
+
+Without signing secrets the release is ad-hoc signed, which means every update needs the helper uninstalled, installed
+and approved again (see above). To sign with your team, add two repository secrets: `SIGNING_P12`, the base64 of an
+exported Apple Development (or Developer ID) identity, and `SIGNING_P12_PASSWORD`, its export password.
 
 The icon sources (SVG) live in `design/icon`; `Resources/` holds the exported app icons and menu bar icons.
 

@@ -29,6 +29,7 @@ final class AppModel {
     }
 
     func startRefreshing() {
+        _ = client.reregisterIfHelperChanged()
         changes.start()
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: Self.refreshInterval, repeats: true) { [weak self] _ in

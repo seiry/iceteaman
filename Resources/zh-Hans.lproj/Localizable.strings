@@ -59,3 +59,5 @@
 "menu.state.notInstalled" = "辅助程序未安装";
 "menu.state.needsApproval" = "辅助程序待批准";
 "menu.state.unreachable" = "辅助程序无响应";
+
+"error.timedOut" = "辅助程序没有及时响应。";

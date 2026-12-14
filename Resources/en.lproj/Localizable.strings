@@ -59,3 +59,5 @@
 "menu.state.notInstalled" = "Helper not installed";
 "menu.state.needsApproval" = "Helper needs approval";
 "menu.state.unreachable" = "Helper not responding";
+
+"error.timedOut" = "The helper did not answer in time.";

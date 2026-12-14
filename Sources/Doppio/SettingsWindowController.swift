@@ -152,30 +152,43 @@ final class SettingsWindowController: NSWindowController {
         content.spacing = 6
         content.translatesAutoresizingMaskIntoConstraints = false
 
+        let surface = Self.surface(around: content)
+        for view in views where view is NSStackView || view.isKind(of: NSTextField.self) {
+            view.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor).isActive = true
+        }
+        let section = NSStackView(views: [heading, surface])
+        section.orientation = .vertical
+        section.alignment = .leading
+        section.spacing = 6
+        surface.widthAnchor.constraint(equalTo: section.widthAnchor).isActive = true
+        return section
+    }
+
+    /// Liquid Glass on macOS 26 and later; a rounded card everywhere else.
+    private static func surface(around content: NSView) -> NSView {
+        let holder = NSView()
+        holder.addSubview(content)
+        NSLayoutConstraint.activate([
+            content.topAnchor.constraint(equalTo: holder.topAnchor, constant: 12),
+            content.bottomAnchor.constraint(equalTo: holder.bottomAnchor, constant: -12),
+            content.leadingAnchor.constraint(equalTo: holder.leadingAnchor, constant: 14),
+            content.trailingAnchor.constraint(equalTo: holder.trailingAnchor, constant: -14),
+        ])
+        if #available(macOS 26, *) {
+            let glass = NSGlassEffectView()
+            glass.style = .regular
+            glass.cornerRadius = 14
+            glass.contentView = holder
+            return glass
+        }
         let box = NSBox()
         box.boxType = .custom
         box.cornerRadius = 10
         box.borderColor = .separatorColor
         box.fillColor = .controlBackgroundColor
         box.contentViewMargins = .zero
-        box.contentView?.addSubview(content)
-        if let container = box.contentView {
-            NSLayoutConstraint.activate([
-                content.topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
-                content.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -12),
-                content.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 14),
-                content.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -14),
-            ])
-        }
-        for view in views where view is NSStackView || view.isKind(of: NSTextField.self) {
-            view.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor).isActive = true
-        }
-        let section = NSStackView(views: [heading, box])
-        section.orientation = .vertical
-        section.alignment = .leading
-        section.spacing = 6
-        box.widthAnchor.constraint(equalTo: section.widthAnchor).isActive = true
-        return section
+        box.contentView = holder
+        return box
     }
 
     private func row(_ views: [NSView]) -> NSStackView {

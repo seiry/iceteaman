@@ -1,4 +1,4 @@
-SIGN_IDENTITY ?= -
+SIGN_IDENTITY ?=
 
 .PHONY: app test install icon clean
 
